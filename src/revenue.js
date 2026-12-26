@@ -4,7 +4,7 @@ export function revenueByDay(store, { from, to }) {
   const totals = new Map();
 
   for (const order of store.all()) {
-    if (order.status === 'refunded') continue;
+    if (order.status === 'refunded' || order.status === 'cancelled') continue;
     if (day(order) < from || day(order) > to) continue;
     totals.set(day(order), (totals.get(day(order)) ?? 0) + order.total);
   }

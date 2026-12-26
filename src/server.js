@@ -1,13 +1,13 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { listOrders, refundOrder } from './orders.js';
+import { cancelOrder, listOrders, refundOrder } from './orders.js';
 import { revenueByDay } from './revenue.js';
 import { topCustomers } from './customers.js';
 import { createStore } from './store.js';
 
 const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '');
 
-export function createApp(store = createStore()) {
+export function createApp(store = createStore(), { now = () => Date.now() } = {}) {
   return createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const send = (status, body) => {
@@ -28,6 +28,12 @@ export function createApp(store = createStore()) {
     const refund = url.pathname.match(/^\/orders\/(\d+)\/refund$/);
     if (req.method === 'POST' && refund) {
       const result = refundOrder(store, Number(refund[1]));
+      return result.error ? send(result.status, { error: result.error }) : send(200, result.order);
+    }
+
+    const cancel = url.pathname.match(/^\/orders\/(\d+)\/cancel$/);
+    if (req.method === 'POST' && cancel) {
+      const result = cancelOrder(store, Number(cancel[1]), now());
       return result.error ? send(result.status, { error: result.error }) : send(200, result.order);
     }
 
