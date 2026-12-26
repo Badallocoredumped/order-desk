@@ -1,0 +1,8 @@
+[
+  { "id": 1, "customer": "Maya Lind", "total": 4200, "status": "paid", "createdAt": "2026-12-01T09:12:00Z" },
+  { "id": 2, "customer": "Jonas Berg", "total": 12900, "status": "paid", "createdAt": "2026-12-01T15:40:00Z" },
+  { "id": 3, "customer": "Ada Moreau", "total": 89900, "status": "refunded", "createdAt": "2026-12-02T10:05:00Z" },
+  { "id": 4, "customer": "Maya Lind", "total": 7600, "status": "paid", "createdAt": "2026-12-03T18:22:00Z" },
+  { "id": 5, "customer": "Tom Okafor", "total": 2500, "status": "paid", "createdAt": "2026-12-04T08:01:00Z" },
+  { "id": 6, "customer": "Jonas Berg", "total": 3300, "status": "paid", "createdAt": "2026-12-05T21:47:00Z" }
+]
