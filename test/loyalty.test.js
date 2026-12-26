@@ -76,6 +76,19 @@ test('orders: a refunded order does not earn the discount', () =>
     assert.equal(order.total, 1000);
   }));
 
+test('orders: a cancelled order does not earn the discount', () =>
+  withApp([], async (url) => {
+    const first = await (await post(url, { customer: 'Zoe', total: 50000 })).json();
+    assert.equal((await fetch(`${url}/orders/${first.id}/cancel`, { method: 'POST' })).status, 200);
+
+    const loyalty = await (await fetch(`${url}/customers/Zoe/loyalty`)).json();
+    assert.deepEqual(loyalty, { customer: 'Zoe', spent: 0, hasDiscount: false, remaining: 50000 });
+
+    const next = await (await post(url, { customer: 'Zoe', total: 10000 })).json();
+    assert.equal(next.discount, 0);
+    assert.equal(next.total, 10000);
+  }));
+
 test('orders: invalid bodies get 400', () =>
   withApp(orders, async (url) => {
     assert.equal((await post(url, { total: 100 })).status, 400);
