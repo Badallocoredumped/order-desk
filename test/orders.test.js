@@ -24,3 +24,18 @@ test('returns 404 for an unknown order', () =>
   withApp(orders, async (url) => {
     assert.equal((await fetch(`${url}/orders/99`)).status, 404);
   }));
+
+test('places a paid order and returns it with 201', () =>
+  withApp(orders, async (url) => {
+    const res = await fetch(`${url}/orders`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ customer: 'Tom', total: 2500 }),
+    });
+    assert.equal(res.status, 201);
+    const order = await res.json();
+    assert.equal(order.id, 3);
+    assert.equal(order.status, 'paid');
+    assert.equal(order.total, 2500);
+    assert.equal(order.customer, 'Tom');
+  }));
