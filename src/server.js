@@ -1,14 +1,21 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { cancelOrder, listOrders, refundOrder } from './orders.js';
+import { cancelOrder, listOrders, placeOrder, refundOrder } from './orders.js';
 import { revenueByDay } from './revenue.js';
 import { topCustomers } from './customers.js';
+import { loyaltyFor } from './loyalty.js';
 import { createStore } from './store.js';
 
 const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '');
 
+async function readBody(req) {
+  let data = '';
+  for await (const chunk of req) data += chunk;
+  return data;
+}
+
 export function createApp(store = createStore(), { now = () => Date.now() } = {}) {
-  return createServer((req, res) => {
+  return createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const send = (status, body) => {
       res.writeHead(status, { 'content-type': 'application/json' });
@@ -17,6 +24,28 @@ export function createApp(store = createStore(), { now = () => Date.now() } = {}
 
     if (req.method === 'GET' && url.pathname === '/orders') {
       return send(200, listOrders(store));
+    }
+
+    if (req.method === 'POST' && url.pathname === '/orders') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req));
+      } catch {
+        return send(400, { error: 'Body must be JSON' });
+      }
+      const result = placeOrder(store, body ?? {});
+      return result.error ? send(result.status, { error: result.error }) : send(201, result.order);
+    }
+
+    const loyalty = url.pathname.match(/^\/customers\/([^/]+)\/loyalty$/);
+    if (req.method === 'GET' && loyalty) {
+      let name;
+      try {
+        name = decodeURIComponent(loyalty[1]);
+      } catch {
+        return send(400, { error: 'Bad customer name' });
+      }
+      return send(200, loyaltyFor(store, name));
     }
 
     const one = url.pathname.match(/^\/orders\/(\d+)$/);
