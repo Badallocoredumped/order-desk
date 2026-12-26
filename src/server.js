@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { listOrders, refundOrder } from './orders.js';
 import { revenueByDay } from './revenue.js';
+import { topCustomers } from './customers.js';
 import { createStore } from './store.js';
 
 const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '');
@@ -35,6 +36,10 @@ export function createApp(store = createStore()) {
       const to = url.searchParams.get('to');
       if (!isDate(from) || !isDate(to)) return send(400, { error: 'from and to must be YYYY-MM-DD' });
       return send(200, revenueByDay(store, { from, to }));
+    }
+
+    if (req.method === 'GET' && url.pathname === '/reports/top-customers') {
+      return send(200, topCustomers(store));
     }
 
     send(404, { error: 'Not found' });
